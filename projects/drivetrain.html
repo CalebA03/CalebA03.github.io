@@ -355,7 +355,7 @@
 
       <h2>Design changes for production</h2>
 
-      <p>After the manufacturing review we changed the layout. In version 4 of the axial layout, we set the drivetrain lower, with the bevel bearing mounting blocks down in line with the baseplate. To lighten the baseplate, we cut out its centre and left a frame (see Figure 7).</p>
+      <p>After the manufacturing review we changed the layout. We set the drivetrain lower, with the bevel bearing mounting blocks down in line with the baseplate. To lighten the baseplate, we cut out its centre and left a frame (see Figure 7).</p>
 
       <div class="figure figure--small">
         <div class="figure__img">
@@ -429,7 +429,7 @@
 
       <p>Our first bearing mounting blocks used the waterjet hole as the bearing bore. The fits came out tight and inconsistent, and the bearings ran crunchy once we pressed them in. From then on we cut each bore 20 thou undersize on the waterjet and reamed it to size on the mill.</p>
 
-      <p>To pick the reamer, we pressed bearings into bores reamed at 0.6225, 0.623, 0.6235 and 0.624 in, then checked which ones still ran crunchy. From this we chose 0.623 in. The bearing bore was the tightest feature on the part: I toleranced it at 0.6230 in, +0.0003 in and &minus;0 (see Figure 15).</p>
+      <p>To pick the reamer, we pressed bearings into bores reamed at 0.6225, 0.623, 0.6235 and 0.624 in, then checked which ones still ran crunchy. From this we chose 0.623 in. The bearing bore was the tightest feature on the part.</p>
 
       <p>The double bearing mounting block also sets the distance between two gear shafts, so its two bores had to be accurate relative to each other. On the mill we found the first waterjet hole with an edge finder and reamed it. Then, using that reamed bore as the datum, we located the second hole with conversational programming (programming the moves through menus on the machine&rsquo;s control) and reamed it. Hence the centre distance between the two bores held on every block and the gears meshed correctly (see Figure 16).</p>
 
@@ -453,11 +453,11 @@
 
       <p>The bevel axle shaft is a hollow mild steel tube with an RC car dog bone cup pressed into each end (see Figure 17). In our first version we threaded the dog bone cups onto the shaft. They unscrewed during operation, even with Loctite, so we changed to a press fit.</p>
 
-      <p>To assemble it, we pressed one dog bone cup into the tube, slid on a bevel bearing mounting block and pressed it down flush with the cup. Then we slid on the bevel gear and the second bevel bearing mounting block, and tightened the set screw on the bevel gear to hold it in place. This also located the second block. Last, we pressed in the other dog bone cup. A spacer between the dog bone cup and the gear and bearing sets the length of engagement on the dog bone.</p>
+      <p>To assemble it, we pressed one dog bone cup into the tube, slid on a bevel bearing mounting block and pressed it down flush with the cup. Then we slid on the bevel gear and the second bevel bearing mounting block, and tightened the set screw on the bevel gear to hold it in place. This also located the second block. Last, we pressed in the other dog bone cup. A spacer between the dog bone cup and the gear and bearing set the length of engagement on the dog bone.</p>
 
-      <p>The part of this design I like most is how the fits build on each other. On its own, the tube is a slip fit in the bearing. Pressing a dog bone cup into the tube expands it slightly, so the tube presses out on the inner race and becomes a light press fit. Then, once the bearing sits in its mounting block, the block compresses the outer race, which in turn compresses the inner race onto the tube. The result is a tight press fit at every interface.</p>
+      <p>One of the neatest parts of the design is how the press fit tolerances stack up on the bevel axle shaft assembly. On its own, the tube is a slip fit in the bearing. Pressing a dog bone cup into the tube expands it slightly, so the tube presses out on the inner race and becomes a light press fit. Then, once the bearing is pressed into its mounting block, the block compresses the outer race, which in turn compresses the inner race onto the tube. The result is a tight press fit at every interface.</p>
 
-      <p>Because each fit depends on the one before it, small errors stack up. The dog bone cups had poor tolerances, and without reaming the tube the bearings came out crunchy. We tested reamer sizes and chose 0.193 in for the bore, then added an operation to finish the outside of the tube to a tight tolerance.</p>
+      <p>Because each fit depends on the one before it, small errors stack up. The dog bone cups had poor tolerances, and without reaming the tube the bearings came out crunchy. We tested reamer sizes and reamed the bore to 0.193 in. We also tried a #10 reamer (0.1935 in), but it didn&rsquo;t work: the dog bone cups were a slip fit in the tube, so they no longer pressed the tube out against the bearing. We then added an operation to finish the outside of the tube to a tight tolerance.</p>
 
       <p>The tube is 1/4 in mild steel with a 0.028 in wall (see Figure 18). I wrote its process plan (see Figure 19), and we ran each step on all 50 tubes before moving to the next. First we cut the tube into 2 in sections on the bandsaw. Then we held each section in a collet and faced both ends on the lathe, reamed the bore to 0.193 in from the tailstock at about 500 rpm, and parted each tube to 1.645 in against a collet stop. Last, we deburred both ends with a countersink. Each tube took about 4 minutes. The outside finishing operation came after this plan.</p>
 
@@ -484,9 +484,7 @@
 
       <h2>Gears</h2>
 
-      <p>For the spur stages we used the metal gears the course supplied. The bevel gears had to be custom sizes for our layout, so we printed them, in carbon fibre reinforced nylon after the resin failures. We sized them with the bevel gear method in Chapter 15 of Shigley&rsquo;s Mechanical Engineering Design. The printed bevels did not fail in shear, and by our calculation they would last at least half an hour. That met the requirement for the class.</p>
-
-      <p>For each printed gear, we printed a batch and measured the bores. They came out 0.012 to 0.031 in undersize depending on the gear, so we offset each drawn bore by its measured error to land on a transition fit. To print without supports, we turned overhangs into slopes. We also thickened the hubs to give the set screw threads more material (see Figure 20).</p>
+      <p>For the spur stages we used the metal gears the course supplied. The bevel gears had to be custom sizes for our layout, so we printed them, in carbon fibre reinforced nylon after the resin failures. We sized them with the bevel gear method in Chapter 15 of Shigley&rsquo;s Mechanical Engineering Design. The printed bevels did not fail in shear. That met the requirement for the class.</p>
 
       <div class="figure figure--075">
         <div class="figure__img">
@@ -520,6 +518,12 @@
           <p class="figure__caption">Figure 23. The class&rsquo;s finished cars.</p>
         </div>
       </div>
+
+      <h2>Summary</h2>
+
+      <p>Over one semester our team took the drivetrain from a hand sketch to 40 units, one for every car in the class. I designed and toleranced the bevel axle shaft assembly, the mounting blocks and the baseplate, and wrote the process plan for the bevel axle shaft.</p>
+
+      <p>Most of the problems we ran into came down to fits. The bearings ran crunchy until we reamed the bores, both in the mounting blocks and in the bevel axle shaft, and in both cases we only found the right size by testing a few reamers. On the bevel axle shaft each press fit depends on the one before it, so a small error in one part showed up in the whole assembly. Testing on a handful of parts before running the full batch meant we didn&rsquo;t make 40 of the wrong thing.</p>
 
       <p><em>I used AI to assist with writing this page.</em></p>
 
