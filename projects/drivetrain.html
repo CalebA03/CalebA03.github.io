@@ -165,7 +165,7 @@
     }
 
     /* figures — full width by default */
-    .figure { margin: 1.25rem 0; }
+    .figure { margin: 1.25rem auto; max-width: 90%; }
 
     .figure__img {
       width: 100%;
@@ -188,14 +188,14 @@
 
     /* reduced-width wrapper for lower-quality images */
     .figure--small {
-      max-width: 60%;
+      max-width: 50%;
       margin-left: auto;
       margin-right: auto;
     }
 
     /* 75% width wrapper for images shrunk purely for layout, not quality */
     .figure--075 {
-      max-width: 75%;
+      max-width: 65%;
       margin-left: auto;
       margin-right: auto;
     }
@@ -212,17 +212,18 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
-      margin: 1.25rem 0;
+      max-width: 90%;
+      margin: 1.25rem auto;
     }
 
     /* reduced-width row for lower-quality side-by-side pairs */
     .figure-row--small {
-      max-width: 75%;
+      max-width: 65%;
       margin-left: auto;
       margin-right: auto;
     }
 
-    .figure-row .figure { margin: 0; }
+    .figure-row .figure { margin: 0; max-width: none; }
 
     .page__footer {
       background: #404040;
@@ -241,7 +242,7 @@
       .sidebar { width: 100%; position: static; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
       .author__avatar { width: 80px; height: 80px; margin: 0; flex-shrink: 0; }
       .figure-row, .figure-row--small { grid-template-columns: 1fr; max-width: 100%; }
-      .figure--small, .figure--075 { max-width: 100%; }
+      .figure, .figure--small, .figure--075 { max-width: 100%; }
     }
   </style>
 </head>
