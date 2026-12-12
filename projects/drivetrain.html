@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.810 RC Car Drivetrain — Caleb Adams</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sans: -apple-system, ".SFNSText-Regular", "San Francisco", "Roboto",
+              "Segoe UI", "Helvetica Neue", "Lucida Grande", Arial, sans-serif;
+      --text:           #000;
+      --text-light:     #494e52;
+      --link:           #2f7f93;
+      --link-hover:     #1d5061;
+      --masthead-link:  #494e52;
+      --masthead-hover: #1a1d1f;
+      --border:         #f2f3f3;
+      --bg:             #fff;
+      --sidebar-w:      200px;
+      --masthead-h:     70px;
+      --content-max:    740px;
+      --page-max:       1180px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.625;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    p { margin-bottom: 1em; }
+
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .masthead__inner {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 0 1rem;
+      height: var(--masthead-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .masthead__title a {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--masthead-link);
+      text-decoration: none;
+    }
+
+    .masthead__title a:hover { color: var(--masthead-hover); }
+
+    .greedy-nav { display: flex; list-style: none; }
+
+    .greedy-nav a {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: bold;
+      color: var(--masthead-link);
+      text-decoration: none;
+    }
+
+    .greedy-nav a:hover,
+    .greedy-nav a[aria-current="page"] { color: var(--masthead-hover); }
+
+    #main {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 2rem;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: calc(var(--masthead-h) + 1.5rem);
+    }
+
+    .author__avatar {
+      width: 175px;
+      height: 175px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #e4e4e4;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #aaa;
+      text-align: center;
+    }
+
+    .author__avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .author__name { font-size: 1rem; font-weight: bold; margin-bottom: 0.25rem; }
+
+    .author__bio {
+      font-size: 0.8125rem;
+      color: var(--text-light);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .author__urls { list-style: none; font-size: 0.8125rem; line-height: 1.5; }
+    .author__urls li { padding: 0.2rem 0; border-top: 1px solid var(--border); }
+    .author__urls li:first-child { border-top: none; }
+
+    .author__urls a {
+      color: var(--text-light);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .author__urls a:hover { color: var(--link); }
+    .author__urls svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+
+    .page { flex: 1; min-width: 0; max-width: var(--content-max); }
+
+    .page__title {
+      font-size: 1.5625em;
+      font-weight: bold;
+      margin-bottom: 0.25rem;
+      line-height: 1.2;
+    }
+
+    .page__meta {
+      font-size: 0.8125rem;
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+    }
+
+    .page__content h2 {
+      font-size: 1.25em;
+      font-weight: bold;
+      margin: 2rem 0 0.5rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page__content p {
+      font-size: 1rem;
+      line-height: 1.625;
+      color: var(--text);
+    }
+
+    /* figures — full width by default */
+    .figure { margin: 1.25rem 0; }
+
+    .figure__img {
+      width: 100%;
+      overflow: hidden;
+      background: #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #aaa;
+      text-align: center;
+    }
+
+    .figure__img img {
+      width: 100%;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* reduced-width wrapper for lower-quality images */
+    .figure--small {
+      max-width: 60%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* 75% width wrapper for images shrunk purely for layout, not quality */
+    .figure--075 {
+      max-width: 75%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .figure__caption {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      margin-top: 0.35rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .figure-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    /* reduced-width row for lower-quality side-by-side pairs */
+    .figure-row--small {
+      max-width: 75%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .figure-row .figure { margin: 0; }
+
+    .page__footer {
+      background: #404040;
+      color: #aaa;
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      margin-top: 3rem;
+    }
+
+    .page__footer a { color: #aaa; }
+    .page__footer a:hover { color: #fff; }
+
+    @media (max-width: 768px) {
+      #main { flex-direction: column; }
+      .sidebar { width: 100%; position: static; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+      .author__avatar { width: 80px; height: 80px; margin: 0; flex-shrink: 0; }
+      .figure-row, .figure-row--small { grid-template-columns: 1fr; max-width: 100%; }
+      .figure--small, .figure--075 { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead__inner">
+    <div class="masthead__title"><a href="../index.html">Caleb Adams</a></div>
+    <nav>
+      <ul class="greedy-nav">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projects.html" aria-current="page">Projects</a></li>
+        <li><a href="../writing.html">Writing</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<div id="main">
+
+  <div class="sidebar">
+    <div class="author__avatar">
+      <img src="../artifacts/Headshot.jpeg" alt="Caleb Adams" />
+    </div>
+    <div class="author__content">
+      <h3 class="author__name">Caleb Adams</h3>
+      <p class="author__bio">Master's student, Mechanical Engineering</p>
+      <ul class="author__urls">
+        <li>
+          <a href="https://github.com/CalebA03" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/adamscaleb03/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <article class="page">
+
+    <h1 class="page__title">2.810 RC Car Drivetrain</h1>
+    <p class="page__meta">MIT 2.810 Manufacturing Processes and Systems &middot; Fall 2026 &middot; Team project</p>
+
+    <div class="page__content">
+
+      <h2>Introduction</h2>
+
+      <p>For 2.810, our class designed and built 40 RC cars. A different team designed and manufactured each subsystem, and the class assembled the cars at the end. My team of four worked on the drivetrain. The course staff gave us a motor and a set of metal gears, and we designed and made the drivetrain around them. In one semester we took it from a sketch to 40 units.</p>
+
+      <p>My role was the design and tolerancing of the bevel axle shaft assembly, all of the mounting blocks and the baseplate. I also handled component selection and ordering, and worked on many of our manufacturing processes, including the process plan for the bevel axle shaft.</p>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/gearbox-closeup.jpeg" alt="Finished drivetrain with motor, metal spur gears, printed bevel gear and aluminium bearing mounting blocks" />
+        </div>
+        <p class="figure__caption">Figure 1. The finished drivetrain.</p>
+      </div>
+
+      <h2>Requirements and layout</h2>
+
+      <p>The drivetrain had to fit inside a 3 in by 5 in envelope. If the 3 kg car is to climb a 60&deg; ramp without stalling, then the motor needs 0.167 N&middot;m of torque. To cover the 10 m track in about 2 s, the motor needs to run at 9095 rpm. We chose to mount the motor axially, along the length of the car, so we needed a bevel stage to turn the drive 90&deg; to the axle (see Figure 2).</p>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/concept-sketch.jpeg" alt="Hand sketch of the gearbox layout with numbered parts" />
+        </div>
+        <p class="figure__caption">Figure 2. Early hand sketch of the gearbox layout.</p>
+      </div>
+
+      <h2>Prototype</h2>
+
+      <p>Our first prototype used 3D printed bearing plates, and we ran it on a test stand (see Figure 3). For the bevel pinions we tried two materials: SLA resin and carbon fibre reinforced nylon printed on an FDM printer. Two of the resin pinions failed by brittle fracture on the test stand (see Figure 4 and Figure 5). None of the nylon pinions failed, so from then on we printed the bevel gears in the nylon.</p>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/printed-prototype.jpeg" alt="Early prototype with teal printed bearing plates, metal spur gears and printed bevel gears" />
+        </div>
+        <p class="figure__caption">Figure 3. Early prototype with printed bearing plates on the test stand.</p>
+      </div>
+
+      <div class="figure-row figure-row--small">
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/stripped-bevel-pinion.jpeg" alt="White SLA resin bevel pinion with fractured teeth" />
+          </div>
+          <p class="figure__caption">Figure 4. SLA resin bevel pinion after brittle fracture of its teeth.</p>
+        </div>
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/pinion-d-shaft.jpeg" alt="Grey SLA resin bevel pinion on a shaft after failure" />
+          </div>
+          <p class="figure__caption">Figure 5. A second SLA resin pinion that failed by brittle fracture.</p>
+        </div>
+      </div>
+
+      <p>In the prototype tests the motor shifted, so we added a mounting point to hold it. Figure 6 shows an early version on the chassis.</p>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/prototype-chassis.jpeg" alt="Early version of the drivetrain mounted on top of the chassis plate" />
+        </div>
+        <p class="figure__caption">Figure 6. An early version of the drivetrain mounted on the chassis.</p>
+      </div>
+
+      <h2>Design changes for production</h2>
+
+      <p>After the manufacturing review we changed the layout. In version 4 of the axial layout, we set the drivetrain lower, with the bevel bearing mounting blocks down in line with the baseplate. To lighten the baseplate, we cut out its centre and left a frame (see Figure 7).</p>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/frames-in-vice.jpeg" alt="Two lightweight baseplates in a vice after machining" />
+        </div>
+        <p class="figure__caption">Figure 7. Baseplates after machining, with their centres cut out.</p>
+      </div>
+
+      <h2>Production plan</h2>
+
+      <p>We ran production as three parallel streams (see Figure 8). The plates went from the waterjet to the mill for drilling and reaming. We turned the bevel axle shafts on the lathe. The gears came off the printers and then needed their set screw holes tapped.</p>
+
+      <div class="figure">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-process-flow.png" alt="Process flow from raw stock through three parallel lanes to inspection and assembly" />
+        </div>
+        <p class="figure__caption">Figure 8. High level process flow for 40 drivetrains.</p>
+      </div>
+
+      <h2>Waterjet plates</h2>
+
+      <p>Every plate part started as 1/4 in 6061 aluminium on the OMAX waterjet: the baseplate, the motor block, and the single and double bearing mounting blocks. Each car needed two single blocks, so we nested 80 of those per run and 40 of everything else (see Figure 11 and Figure 12). A nest of 40 double blocks took about 40 minutes and a nest of 80 single blocks about 58 minutes.</p>
+
+      <p>I gave every plate rounded edges to save time on the waterjet. The waterjet slows down to turn a sharp corner accurately. On a rounded profile the head can keep moving. Small tabs held each part to the sheet until the cut was finished (see Figure 13).</p>
+
+      <div class="figure-row figure-row--small">
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/waterjet-baseplates.jpeg" alt="Base plates in the tank of the OMAX waterjet" />
+          </div>
+          <p class="figure__caption">Figure 9. A batch of baseplates on the waterjet, ready for secondary operations.</p>
+        </div>
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/waterjet-plates.jpeg" alt="Waterjet cutting gearbox plates and bearing blocks" />
+          </div>
+          <p class="figure__caption">Figure 10. Cutting plates and bearing mounting blocks.</p>
+        </div>
+      </div>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/omax-nest-screen.jpeg" alt="OMAX screen showing a nested path for 1/4 in aluminium" />
+        </div>
+        <p class="figure__caption">Figure 11. One of our nests in the OMAX software: 1/4 in 6061, 800 pierces, about 2.5 hours of cutting.</p>
+      </div>
+
+      <div class="figure">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-nests.jpg" alt="Waterjet nest of 40 double bearing mounts with OMAX path statistics" />
+        </div>
+        <p class="figure__caption">Figure 12. Nest of 40 double bearing mounting blocks, about 40 minutes per run.</p>
+      </div>
+
+      <div class="figure-row figure-row--small">
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/bearing-blocks-tabs.jpeg" alt="Pile of waterjet bearing blocks with tabs and marked holes" />
+          </div>
+          <p class="figure__caption">Figure 13. Bearing mounting blocks off the waterjet, tabs still on.</p>
+        </div>
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/waterjet-strips.jpeg" alt="Stacked strips of waterjet parts on a bench" />
+          </div>
+          <p class="figure__caption">Figure 14. Waterjet parts stacked on the bench.</p>
+        </div>
+      </div>
+
+      <h2>Bearing mounting blocks</h2>
+
+      <p>Our first bearing mounting blocks used the waterjet hole as the bearing bore. The fits came out tight and inconsistent, and the bearings ran crunchy once we pressed them in. From then on we cut each bore 20 thou undersize on the waterjet and reamed it to size on the mill.</p>
+
+      <p>To pick the reamer, we pressed bearings into bores reamed at 0.6225, 0.623, 0.6235 and 0.624 in, then checked which ones still ran crunchy. From this we chose 0.623 in. The bearing bore was the tightest feature on the part: I toleranced it at 0.6230 in, +0.0003 in and &minus;0 (see Figure 15).</p>
+
+      <p>The double bearing mounting block also sets the distance between two gear shafts, so its two bores had to be accurate relative to each other. On the mill we found the first waterjet hole with an edge finder and reamed it. Then, using that reamed bore as the datum, we located the second hole with conversational programming (programming the moves through menus on the machine&rsquo;s control) and reamed it. Hence the centre distance between the two bores held on every block and the gears meshed correctly (see Figure 16).</p>
+
+      <p>We left the mounting faces oversize on the waterjet and faced them on the mill to hold them within half a degree of square to the baseplate.</p>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-drawing-bearing-block.jpg" alt="Drawing of the double bearing block with a 0.623 in bearing bore" />
+        </div>
+        <p class="figure__caption">Figure 15. Double bearing mounting block drawing.</p>
+      </div>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-plan-double-block.jpg" alt="Process plan table for the double bearing mounting block" />
+        </div>
+        <p class="figure__caption">Figure 16. Process plan for the double bearing mounting block.</p>
+      </div>
+
+      <h2>Bevel axle shaft assembly</h2>
+
+      <p>The bevel axle shaft is a hollow mild steel tube with an RC car dog bone cup pressed into each end (see Figure 17). In our first version we threaded the dog bone cups onto the shaft. They unscrewed during operation, even with Loctite, so we changed to a press fit.</p>
+
+      <p>To assemble it, we pressed one dog bone cup into the tube, slid on a bevel bearing mounting block and pressed it down flush with the cup. Then we slid on the bevel gear and the second bevel bearing mounting block, and tightened the set screw on the bevel gear to hold it in place. This also located the second block. Last, we pressed in the other dog bone cup. A spacer between the dog bone cup and the gear and bearing sets the length of engagement on the dog bone.</p>
+
+      <p>The part of this design I like most is how the fits build on each other. On its own, the tube is a slip fit in the bearing. Pressing a dog bone cup into the tube expands it slightly, so the tube presses out on the inner race and becomes a light press fit. Then, once the bearing sits in its mounting block, the block compresses the outer race, which in turn compresses the inner race onto the tube. The result is a tight press fit at every interface.</p>
+
+      <p>Because each fit depends on the one before it, small errors stack up. The dog bone cups had poor tolerances, and without reaming the tube the bearings came out crunchy. We tested reamer sizes and chose 0.193 in for the bore, then added an operation to finish the outside of the tube to a tight tolerance.</p>
+
+      <p>The tube is 1/4 in mild steel with a 0.028 in wall (see Figure 18). I wrote its process plan (see Figure 19), and we ran each step on all 50 tubes before moving to the next. First we cut the tube into 2 in sections on the bandsaw. Then we held each section in a collet and faced both ends on the lathe, reamed the bore to 0.193 in from the tailstock at about 500 rpm, and parted each tube to 1.645 in against a collet stop. Last, we deburred both ends with a countersink. Each tube took about 4 minutes. The outside finishing operation came after this plan.</p>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/gearbox-side.jpeg" alt="Assembled gearbox with the bevel assembly on the axle" />
+        </div>
+        <p class="figure__caption">Figure 17. The bevel axle shaft assembly in the finished gearbox.</p>
+      </div>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-drawing-bevel-shaft.jpg" alt="Drawing of the bevel shaft with a 0.193 in bore and 1.645 in length" />
+        </div>
+        <p class="figure__caption">Figure 18. Bevel axle shaft drawing.</p>
+      </div>
+
+      <div class="figure figure--small">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-plan-bevel-shaft.jpg" alt="Process plan table for the bevel shaft" />
+        </div>
+        <p class="figure__caption">Figure 19. Process plan for the bevel axle shaft.</p>
+      </div>
+
+      <h2>Gears</h2>
+
+      <p>For the spur stages we used the metal gears the course supplied. The bevel gears had to be custom sizes for our layout, so we printed them, in carbon fibre reinforced nylon after the resin failures. We sized them with the bevel gear method in Chapter 15 of Shigley&rsquo;s Mechanical Engineering Design. The printed bevels did not fail in shear, and by our calculation they would last at least half an hour. That met the requirement for the class.</p>
+
+      <p>For each printed gear, we printed a batch and measured the bores. They came out 0.012 to 0.031 in undersize depending on the gear, so we offset each drawn bore by its measured error to land on a transition fit. To print without supports, we turned overhangs into slopes. We also thickened the hubs to give the set screw threads more material (see Figure 20).</p>
+
+      <div class="figure figure--075">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/slide-print-bed.jpg" alt="Two FDM print beds of orange bevel gears" />
+        </div>
+        <p class="figure__caption">Figure 20. Bevel gear print beds: 20 per bed, about 12 hours each.</p>
+      </div>
+
+      <h2>Standard fasteners</h2>
+
+      <p>To standardise with the other teams, we kept to two screw sizes: #8 socket head cap screws and #6 cone point set screws. Each car took 12 cap screws and 6 set screws (see Figure 21).</p>
+
+      <div class="figure">
+        <div class="figure__img">
+          <img src="../artifacts/drivetrain/exploded-layout.jpeg" alt="All drivetrain and car parts laid out on a bench" />
+        </div>
+        <p class="figure__caption">Figure 21. Parts for one car laid out before assembly.</p>
+      </div>
+
+      <div class="figure-row">
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/assembled-chassis.jpeg" alt="Assembled car chassis with suspension and drivetrain" />
+          </div>
+          <p class="figure__caption">Figure 22. Drivetrain installed in an assembled chassis.</p>
+        </div>
+        <div class="figure">
+          <div class="figure__img">
+            <img src="../artifacts/drivetrain/class-cars.jpeg" alt="The class bodies lined up in the shop" />
+          </div>
+          <p class="figure__caption">Figure 23. The class&rsquo;s finished cars.</p>
+        </div>
+      </div>
+
+      <p><em>I used AI to assist with writing this page.</em></p>
+
+    </div>
+  </article>
+
+</div>
+
+<footer class="page__footer">
+  <p>&copy; 2026 Caleb Adams</p>
+</footer>
+
+</body>
+</html>
