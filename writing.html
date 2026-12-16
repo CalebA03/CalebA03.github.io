@@ -150,6 +150,25 @@
       color: var(--text);
     }
 
+    .page__content h2 {
+      font-size: 1.25em;
+      font-weight: bold;
+      margin: 1rem 0 0.25rem;
+      line-height: 1.3;
+    }
+
+    .page__content .page__meta {
+      font-size: 0.8125rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+    }
+
+    .report-link {
+      display: inline-block;
+      margin: 0.5rem 0 1.5rem;
+      font-weight: bold;
+    }
+
     .empty-state {
       border: 1px dashed var(--border);
       border-radius: 6px;
@@ -225,10 +244,14 @@
   <article class="page">
     <h1 class="page__title">Writing</h1>
     <div class="page__content">
-      <p>I don't have anything posted here yet, but I'm leaving this section up for whenever the urge to write up some advice or a blog post strikes.</p>
-      <div class="empty-state">
-        Nothing here yet — check back later.
-      </div>
+      <h2>The Application of Large Language Models to the Intelligence Cycle</h2>
+      <p class="page__meta">Essay &middot; December 2026</p>
+
+      <p>For my final paper in 17.452, I looked at when and how intelligence organisations should use large language models in their analytic work. The essay proposes a three stage framework that works task by task. First, decide whether AI should be used at all. Second, if it should, decide how much automation to allow and how to design around the known limitations of both the models and the analysts using them. Third, put evaluation in place that measures both the quality of the intelligence product and how well the human and AI work together, so the system can keep improving.</p>
+
+      <p>The framework draws on the human-machine interaction literature and is applied across the collection, processing, analysis, and dissemination stages of the intelligence cycle, with a worked example. My conclusion is that AI can take on much of the repeatable work and usefully challenge our existing beliefs, but it won't remove strategic surprise, and it shouldn't replace human imagination and judgement.</p>
+
+      <a class="report-link" href="artifacts/writing/LLMs_and_the_Intelligence_Cycle.pdf" download>Download the paper (PDF) &darr;</a>
     </div>
   </article>
 
