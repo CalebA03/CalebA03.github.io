@@ -1,6 +1,6 @@
 """Stamp 'DRAFT CALEB ADAMS' diagonally across every page of a PDF, in place.
 
-Every PDF the site offers for download gets this stamp. Run it once on each new PDF
+Used for the writing essay PDF (not the lathe or flexure files). Run it once on a PDF
 before committing it (running it twice stamps twice):
 
     pip install pypdf reportlab
